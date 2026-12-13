@@ -1,0 +1,5 @@
+.DS_Store
+.env
+.env.*
+PROJECT_CARD_*.md
+_site/

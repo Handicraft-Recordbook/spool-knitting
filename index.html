@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>正N角形チューブ 3Dモデル &amp; STLジェネレーター</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <header class="app-header">
+        <div class="app-title-row">
+          <h1 class="app-title">正N角形チューブ STL生成</h1>
+          <span class="badge-units">STL単位: mm</span>
+        </div>
+        <p class="app-subtitle">指定直径の円筒に内接する正多角形チューブを3Dプレビュー＆STL出力</p>
+      </header>
+
+      <section class="card" aria-label="形状パラメーター">
+        <h2 class="card-title">
+          <span>パラメーター設定</span>
+        </h2>
+
+        <!-- Diameter (cm) -->
+        <div class="param-group">
+          <div class="param-header">
+            <label class="param-label" for="input-diameter">外接円筒の直径</label>
+            <span class="param-hint" id="hint-diameter">= 60.0 mm</span>
+          </div>
+          <div class="input-row">
+            <div class="num-input-wrap">
+              <input
+                type="number"
+                id="input-diameter"
+                class="num-input"
+                value="6"
+                min="0.01"
+                step="0.1"
+              />
+              <span class="input-unit">cm</span>
+            </div>
+            <input
+              type="range"
+              id="slider-diameter"
+              class="range-slider"
+              min="0.5"
+              max="50"
+              step="0.1"
+              value="6"
+              aria-label="外接円筒の直径スライダー"
+            />
+          </div>
+        </div>
+
+        <!-- Sides (N) -->
+        <div class="param-group">
+          <div class="param-header">
+            <label class="param-label" for="input-sides">角数（正N角形）</label>
+            <span class="param-hint" id="hint-sides">3〜128 角形</span>
+          </div>
+          <div class="input-row">
+            <div class="num-input-wrap">
+              <input
+                type="number"
+                id="input-sides"
+                class="num-input"
+                value="8"
+                min="3"
+                max="128"
+                step="1"
+              />
+              <span class="input-unit">角</span>
+            </div>
+            <input
+              type="range"
+              id="slider-sides"
+              class="range-slider"
+              min="3"
+              max="24"
+              step="1"
+              value="8"
+              aria-label="角数スライダー"
+            />
+          </div>
+          <div class="preset-row" id="sides-presets" role="group" aria-label="角数プリセット">
+            <button type="button" class="preset-btn" data-sides="3">3</button>
+            <button type="button" class="preset-btn" data-sides="4">4</button>
+            <button type="button" class="preset-btn" data-sides="5">5</button>
+            <button type="button" class="preset-btn" data-sides="6">6</button>
+            <button type="button" class="preset-btn is-active" data-sides="8">8</button>
+            <button type="button" class="preset-btn" data-sides="10">10</button>
+            <button type="button" class="preset-btn" data-sides="12">12</button>
+          </div>
+        </div>
+
+        <!-- Wall Thickness (mm) -->
+        <div class="param-group">
+          <div class="param-header">
+            <label class="param-label" for="input-thickness">壁厚み（垂直肉厚）</label>
+            <span class="param-hint" id="hint-thickness">上限 &lt; 27.72 mm</span>
+          </div>
+          <div class="input-row">
+            <div class="num-input-wrap">
+              <input
+                type="number"
+                id="input-thickness"
+                class="num-input"
+                value="3"
+                min="0.01"
+                step="0.1"
+              />
+              <span class="input-unit">mm</span>
+            </div>
+            <input
+              type="range"
+              id="slider-thickness"
+              class="range-slider"
+              min="0.2"
+              max="27.65"
+              step="0.1"
+              value="3"
+              aria-label="壁厚みスライダー"
+            />
+          </div>
+        </div>
+
+        <!-- Length (cm) -->
+        <div class="param-group">
+          <div class="param-header">
+            <label class="param-label" for="input-length">長さ（高さ）</label>
+            <span class="param-hint" id="hint-length">= 20.0 mm</span>
+          </div>
+          <div class="input-row">
+            <div class="num-input-wrap">
+              <input
+                type="number"
+                id="input-length"
+                class="num-input"
+                value="2"
+                min="0.01"
+                step="0.5"
+              />
+              <span class="input-unit">cm</span>
+            </div>
+            <input
+              type="range"
+              id="slider-length"
+              class="range-slider"
+              min="0.5"
+              max="100"
+              step="0.5"
+              value="2"
+              aria-label="長さスライダー"
+            />
+          </div>
+        </div>
+
+        <hr class="sub-divider" />
+
+        <!-- Spool Knitting Pegs -->
+        <label class="checkbox-row" for="input-pegs-enabled">
+          <input type="checkbox" id="input-pegs-enabled" class="checkbox-input" checked />
+          <span class="checkbox-label">リリアン編み用の突起を追加</span>
+        </label>
+
+        <div class="pegs-controls" id="pegs-controls">
+          <div class="param-group">
+            <div class="param-header">
+              <span class="param-label">配置位置</span>
+              <span class="param-hint">全角/全辺に各1本</span>
+            </div>
+            <div class="format-switch" role="radiogroup" aria-label="突起の配置位置">
+              <label class="format-option is-active" id="opt-peg-vertex">
+                <input type="radio" name="peg-placement" value="vertex" checked />
+                <span>頂点</span>
+              </label>
+              <label class="format-option" id="opt-peg-edge">
+                <input type="radio" name="peg-placement" value="edge" />
+                <span>辺の中央</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="param-group">
+            <div class="param-header">
+              <label class="param-label" for="input-peg-width">突起の幅</label>
+              <span class="param-hint" id="hint-peg-width">上限 &lt; 18.92 mm</span>
+            </div>
+            <div class="input-row">
+              <div class="num-input-wrap">
+                <input
+                  type="number"
+                  id="input-peg-width"
+                  class="num-input"
+                  value="5.0"
+                  min="0.5"
+                  step="0.5"
+                />
+                <span class="input-unit">mm</span>
+              </div>
+              <input
+                type="range"
+                id="slider-peg-width"
+                class="range-slider"
+                min="1.0"
+                max="18.8"
+                step="0.5"
+                value="5.0"
+                aria-label="突起の幅スライダー"
+              />
+            </div>
+          </div>
+
+          <div class="param-group">
+            <div class="param-header">
+              <label class="param-label" for="input-peg-height">突起の高さ</label>
+              <span class="param-hint" id="hint-peg-height">天面からの高さ</span>
+            </div>
+            <div class="input-row">
+              <div class="num-input-wrap">
+                <input
+                  type="number"
+                  id="input-peg-height"
+                  class="num-input"
+                  value="15"
+                  min="2.0"
+                  step="0.5"
+                />
+                <span class="input-unit">mm</span>
+              </div>
+              <input
+                type="range"
+                id="slider-peg-height"
+                class="range-slider"
+                min="4.0"
+                max="40.0"
+                step="0.5"
+                value="15"
+                aria-label="突起の高さスライダー"
+              />
+            </div>
+          </div>
+
+          <div class="param-group">
+            <div class="param-header">
+              <label class="param-label" for="input-peg-lip">先端の返し</label>
+              <span class="param-hint" id="hint-peg-lip">サポート不要な約43°傾斜</span>
+            </div>
+            <div class="input-row">
+              <div class="num-input-wrap">
+                <input
+                  type="number"
+                  id="input-peg-lip"
+                  class="num-input"
+                  value="1"
+                  min="0"
+                  max="20"
+                  step="0.1"
+                />
+                <span class="input-unit">mm</span>
+              </div>
+              <input
+                type="range"
+                id="slider-peg-lip"
+                class="range-slider"
+                min="0"
+                max="5.0"
+                step="0.1"
+                value="1"
+                aria-label="先端の返しスライダー"
+              />
+            </div>
+          </div>
+
+          <div class="param-group">
+            <div class="param-header">
+              <label class="param-label" for="input-peg-chamfer">エッジの面取り</label>
+              <span class="param-hint" id="hint-peg-chamfer">上限 &lt; 1.56 mm (0で面取りなし)</span>
+            </div>
+            <div class="input-row">
+              <div class="num-input-wrap">
+                <input
+                  type="number"
+                  id="input-peg-chamfer"
+                  class="num-input"
+                  value="0.6"
+                  min="0"
+                  step="0.05"
+                />
+                <span class="input-unit">mm</span>
+              </div>
+              <input
+                type="range"
+                id="slider-peg-chamfer"
+                class="range-slider"
+                min="0"
+                max="1.5"
+                step="0.05"
+                value="0.6"
+                aria-label="エッジの面取りスライダー"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="validation-banner" id="validation-banner" role="alert" hidden></div>
+      </section>
+
+      <section class="card" aria-label="2D断面プレビュー">
+        <h2 class="card-title">
+          <span>2D 断面プレビュー</span>
+          <span class="param-hint">上面図</span>
+        </h2>
+        <div class="cross-section-wrap">
+          <svg
+            id="cross-section-svg"
+            class="cross-section-svg"
+            viewBox="0 0 260 220"
+            role="img"
+            aria-label="正N角形チューブの断面図"
+          ></svg>
+        </div>
+      </section>
+
+      <section class="card" aria-label="計算寸法サマリー">
+        <h2 class="card-title">
+          <span>計算寸法</span>
+          <span class="param-hint" id="metric-mesh-info">48 三角形</span>
+        </h2>
+        <div class="metrics-grid">
+          <div class="metric-item">
+            <span class="metric-label">外接円直径</span>
+            <span class="metric-value" id="m-outer-dia">50.00 mm</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">外周の一辺</span>
+            <span class="metric-value" id="m-outer-side">25.00 mm</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label" id="m-outer-span-label">外周の対辺距離</span>
+            <span class="metric-value" id="m-outer-span">43.30 mm</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">角部厚み</span>
+            <span class="metric-value" id="m-corner-thick">2.31 mm</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">内周の最小内径</span>
+            <span class="metric-value" id="m-inner-inscribed">39.30 mm</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">内周の最大内径</span>
+            <span class="metric-value" id="m-inner-circum">45.38 mm</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">断面積</span>
+            <span class="metric-value" id="m-area">2.84 cm²</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">体積</span>
+            <span class="metric-value" id="m-volume">28.43 cm³</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">全高（突起含む）</span>
+            <span class="metric-value" id="m-total-height">100.0 mm</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">突起本数</span>
+            <span class="metric-value" id="m-peg-count">なし</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="STLエクスポート">
+        <h2 class="card-title">
+          <span>STL出力</span>
+          <span class="param-hint" id="export-size-hint">2.48 KB</span>
+        </h2>
+        <div class="format-switch" role="radiogroup" aria-label="STL形式">
+          <label class="format-option is-active" id="opt-binary">
+            <input type="radio" name="stl-format" value="binary" checked />
+            <span>Binary（推奨）</span>
+          </label>
+          <label class="format-option" id="opt-ascii">
+            <input type="radio" name="stl-format" value="ascii" />
+            <span>ASCII</span>
+          </label>
+        </div>
+        <button type="button" id="btn-download" class="btn-download">
+          <span>STLファイルをダウンロード</span>
+        </button>
+        <div class="export-status" id="export-status" aria-live="polite"></div>
+      </section>
+    </aside>
+
+    <main class="viewport-area" aria-label="3Dプレビュー">
+      <canvas id="viewport-canvas"></canvas>
+
+      <div class="viewport-overlay-top">
+        <div class="toolbar-group" role="group" aria-label="カメラ視点">
+          <button type="button" class="tool-btn is-active" data-view="iso">アイソメ</button>
+          <button type="button" class="tool-btn" data-view="top">上面</button>
+          <button type="button" class="tool-btn" data-view="front">正面</button>
+          <button type="button" class="tool-btn" data-view="side">側面</button>
+          <button type="button" class="tool-btn" data-view="reset">リセット</button>
+        </div>
+
+        <div class="toolbar-group" role="group" aria-label="表示切り替え">
+          <button type="button" class="tool-btn is-active" data-toggle="showCylinder">外接円筒</button>
+          <button type="button" class="tool-btn is-active" data-toggle="showEdges">エッジ線</button>
+          <button type="button" class="tool-btn" data-toggle="showWireframe">メッシュ</button>
+          <button type="button" class="tool-btn is-active" data-toggle="showGrid">グリッド</button>
+        </div>
+      </div>
+
+      <div class="viewport-overlay-bottom">
+        <div class="viewport-badge">
+          ドラッグ: 回転 ・ 右ドラッグ / Shift+ドラッグ: 移動 ・ ホイール: 拡大縮小 ・ ダブルクリック: リセット
+        </div>
+        <div class="viewport-badge axis-legend">
+          <span class="axis-dot axis-x">X</span>
+          <span class="axis-dot axis-y">Y</span>
+          <span class="axis-dot axis-z">Z (長さ方向)</span>
+          <span id="renderer-mode-badge"></span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="geometry.js"></script>
+  <script src="viewer.js"></script>
+  <script src="cross-section.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
