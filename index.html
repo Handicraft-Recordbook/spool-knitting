@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>正N角形チューブ 3Dモデル &amp; STLジェネレーター</title>
+  <title>リリアン編み機STLデータ生成</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -11,7 +11,7 @@
     <aside class="sidebar">
       <header class="app-header">
         <div class="app-title-row">
-          <h1 class="app-title">正N角形チューブ STL生成</h1>
+          <h1 class="app-title">リリアン編み機STLデータ生成</h1>
           <span class="badge-units">STL単位: mm</span>
         </div>
         <p class="app-subtitle">指定直径の円筒に内接する正多角形チューブを3Dプレビュー＆STL出力</p>
@@ -65,7 +65,7 @@
                 type="number"
                 id="input-sides"
                 class="num-input"
-                value="8"
+                value="7"
                 min="3"
                 max="128"
                 step="1"
@@ -79,7 +79,7 @@
               min="3"
               max="24"
               step="1"
-              value="8"
+              value="7"
               aria-label="角数スライダー"
             />
           </div>
@@ -88,7 +88,8 @@
             <button type="button" class="preset-btn" data-sides="4">4</button>
             <button type="button" class="preset-btn" data-sides="5">5</button>
             <button type="button" class="preset-btn" data-sides="6">6</button>
-            <button type="button" class="preset-btn is-active" data-sides="8">8</button>
+            <button type="button" class="preset-btn is-active" data-sides="7">7</button>
+            <button type="button" class="preset-btn" data-sides="8">8</button>
             <button type="button" class="preset-btn" data-sides="10">10</button>
             <button type="button" class="preset-btn" data-sides="12">12</button>
           </div>
@@ -98,7 +99,7 @@
         <div class="param-group">
           <div class="param-header">
             <label class="param-label" for="input-thickness">壁厚み（垂直肉厚）</label>
-            <span class="param-hint" id="hint-thickness">上限 &lt; 27.72 mm</span>
+            <span class="param-hint" id="hint-thickness">上限 &lt; 27.03 mm</span>
           </div>
           <div class="input-row">
             <div class="num-input-wrap">
@@ -185,7 +186,7 @@
           <div class="param-group">
             <div class="param-header">
               <label class="param-label" for="input-peg-width">突起の幅</label>
-              <span class="param-hint" id="hint-peg-width">上限 &lt; 18.92 mm</span>
+              <span class="param-hint" id="hint-peg-width">上限 &lt; 20.85 mm</span>
             </div>
             <div class="input-row">
               <div class="num-input-wrap">
